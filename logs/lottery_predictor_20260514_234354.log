@@ -1,0 +1,42 @@
+[2026-05-14 23:43:54] [INFO    ] ╔══════════════════════════════════════════════════════════════╗
+[2026-05-14 23:43:54] [INFO    ] ║          Super Lotto AI Predictor  — Starting               ║
+[2026-05-14 23:43:54] [INFO    ] ╚══════════════════════════════════════════════════════════════╝
+[2026-05-14 23:43:54] [INFO    ] Log file: logs\lottery_predictor_20260514_234354.log
+[2026-05-14 23:43:54] [WARNING ] Using SYNTHETIC data — replace with fetch_lottery_data() for production.
+[2026-05-14 23:43:54] [INFO    ] Generated 600 synthetic draws ✓
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] STEP 2 — Preprocessing
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] Date range: 2019-01-07 → 2023-12-09
+[2026-05-14 23:43:54] [INFO    ] Unique games: [np.str_('MIDDAY'), np.str_('EVENING')]
+[2026-05-14 23:43:54] [INFO    ] Clean rows after preprocessing: 600
+[2026-05-14 23:43:54] [INFO    ] Main number stats — min=1, max=36, mean=18.26
+[2026-05-14 23:43:54] [INFO    ] Bonus stats — min=1, max=10, mean=5.46
+[2026-05-14 23:43:54] [INFO    ] Building feature / label matrices …
+[2026-05-14 23:43:54] [INFO    ] Feature matrix shape: (600, 14)
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] STEP 4 — Historical frequency analysis
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] Most  frequent main numbers: [26, 9, 3, 5, 33]
+[2026-05-14 23:43:54] [INFO    ] Least frequent main numbers: [30, 13, 23, 2, 4]
+[2026-05-14 23:43:54] [INFO    ] Bonus frequency dist:
+bonus
+1     72
+2     62
+3     56
+4     56
+5     57
+6     57
+7     60
+8     43
+9     71
+10    66
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] STEP 3a — Training LSTM (TensorFlow/Keras)
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [ERROR   ] TensorFlow not installed.  pip install tensorflow --break-system-packages
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:54] [INFO    ] STEP 3b — Training XGBoost (multi-output via wrapper)
+[2026-05-14 23:43:54] [INFO    ] ======================================================================
+[2026-05-14 23:43:58] [INFO    ] XGBoost version: 3.2.0
+[2026-05-14 23:43:58] [INFO    ]   XGBoost → fitting target 'n1' …
