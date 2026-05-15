@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Logs & model outputs
+logs/
+outputs/
+*.log
+
+# Sensitive config (if you hardcode DB credentials)
+config.py
+secrets.py
+.env
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/

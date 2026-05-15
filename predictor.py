@@ -753,7 +753,7 @@ def main():
     log.info(f"Log file: {LOG_FILE}")
 
     # ── 1. DATA INGESTION ────────────────────────────────────────────────
-    USE_SYNTHETIC = True   # ← set False in production; use fetch_lottery_data()
+    USE_SYNTHETIC = False   # ← set False in production; use fetch_lottery_data()
 
     if USE_SYNTHETIC:
         raw_df = generate_synthetic_data(n=600)
