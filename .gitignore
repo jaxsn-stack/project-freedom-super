@@ -1,22 +1,25 @@
-# Python
+# Virtual environment — never commit this
+venv/
+.venv/
+env/
+
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
-.venv/
-venv/
+*.pyd
 
-# Logs & model outputs
+# Logs & outputs
 logs/
 outputs/
 *.log
 
-# Sensitive config (if you hardcode DB credentials)
-config.py
-secrets.py
-.env
-
 # VS Code
 .vscode/
 
-# Jupyter
-.ipynb_checkpoints/
+# Environment variables / secrets
+.env
+secrets.py
+config.py
+
+requirements.txt
