@@ -91,25 +91,6 @@ const LoginPage = () => {
               {isLoading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
-
-          {/* Divider */}
-          <div className="my-6 flex items-center">
-            <div className="flex-1 border-t border-gray-600"></div>
-            <div className="px-3 text-gray-400 text-sm">OR</div>
-            <div className="flex-1 border-t border-gray-600"></div>
-          </div>
-
-          {/* Register Link */}
-          <p className="text-center text-gray-400">
-            Don't have an account?{' '}
-            <button
-              type="button"
-              onClick={() => navigate('/register')}
-              className="text-orange-500 hover:text-orange-400 font-semibold transition"
-            >
-              Register here
-            </button>
-          </p>
         </div>
 
         {/* Footer */}

@@ -11,7 +11,7 @@ import { lotteryAPI } from './services/api';
 // Main App Content (must be inside AuthProvider and Router)
 function AppContent() {
   const [currentPage, setCurrentPage] = useState('predictions');
-  const [aapiReady, setApiReady] = useState(false);
+  const [apiReady, setApiReady] = useState(false);
   const [apiError, setApiError] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     // Check localStorage for dark mode preference
@@ -54,15 +54,14 @@ function AppContent() {
   };
 
   // If not logged in, redirect to login
- /*  if (!user) {
+  if (!user) {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     );
-  } */
+  }
 
   // Logged in - show main app
   return (

@@ -26,27 +26,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const register = async (username, email, password) => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setToken(data.access_token);
-        setUser({ username: data.username, id: data.user_id, email });
-        localStorage.setItem('authToken', data.access_token);
-        return true;
-      }
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const login = async (username, password) => {
     setIsLoading(true);
     try {
@@ -75,7 +54,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, register, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

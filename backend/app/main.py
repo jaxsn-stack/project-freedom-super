@@ -14,8 +14,7 @@ from .models import (
     PredictionsResponse, PredictionNumber,
     HistoryResponse, HistoryRecord,
     StatisticsResponse, StatisticItem,
-    ComparisonResponse, ComparisonRecord,
-    UserRegister, UserLogin, TokenResponse, UserResponse,
+    ComparisonResponse, UserLogin, TokenResponse, UserResponse,
     ExportRequest, ExportResponse,
     GeneratePredictionRequest, GeneratePredictionResponse
 )
@@ -53,22 +52,26 @@ print(f"Outputs dir exists: {(Path(BASE_PATH) / 'outputs').exists()}", file=sys.
 
 # ==================== Helper Functions ====================
 
-def get_current_user(token: str, db: Session = Depends(get_db)) -> User:
+class MockUser:
+    """Mock user object for basic hardcoded authentication"""
+    def __init__(self):
+        self.id = 1
+        self.username = "username"
+        self.email = "admin@lotterypro.local"
+        self.created_at = datetime.now()
+
+def get_current_user(token: str) -> MockUser:
     """Get current user from JWT token"""
     if not token.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid token format")
     
     token = token[7:]  # Remove "Bearer " prefix
-    username = decode_token(token)
+    token_username = decode_token(token)
     
-    if not username:
+    if not token_username or token_username != "username":
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     
-    user = db.query(User).filter(User.username == username).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    return user
+    return MockUser()
 
 
 def migrate_csv_to_db(db: Session):
@@ -157,79 +160,40 @@ async def health_check():
 
 # ==================== Authentication ====================
 
-@app.post("/api/auth/register", response_model=TokenResponse)
-async def register(user_data: UserRegister, db: Session = Depends(get_db)):
-    """Register a new user"""
-    # Check if user exists
-    existing_user = db.query(User).filter(User.username == user_data.username).first()
-    if existing_user:
-        raise HTTPException(status_code=400, detail="Username already taken")
-    
-    existing_email = db.query(User).filter(User.email == user_data.email).first()
-    if existing_email:
-        raise HTTPException(status_code=400, detail="Email already registered")
-    
-    # Create new user
-    hashed_password = get_password_hash(user_data.password)
-    user = User(
-        username=user_data.username,
-        email=user_data.email,
-        hashed_password=hashed_password
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    
-    # Generate token
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": user.username},
-        expires_delta=access_token_expires
-    )
-    
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
-        user_id=user.id,
-        username=user.username
-    )
-
-
 @app.post("/api/auth/login", response_model=TokenResponse)
-async def login(credentials: UserLogin, db: Session = Depends(get_db)):
+async def login(credentials: UserLogin):
     """Login user"""
-    user = db.query(User).filter(User.username == credentials.username).first()
-    
-    if not user or not verify_password(credentials.password, user.hashed_password):
+    # Basic Authentication Hardcoded Check
+    if credentials.username != "username" or credentials.password != "password123":
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.username},
+        data={"sub": "username"},
         expires_delta=access_token_expires
     )
     
     return TokenResponse(
         access_token=access_token,
         token_type="bearer",
-        user_id=user.id,
-        username=user.username
+        user_id=1,
+        username="username"
     )
 
 
-@app.get("/api/auth/me", response_model=UserResponse)
-async def get_current_user_info(authorization: str = None, db: Session = Depends(get_db)):
+@app.get("/api/auth/me")
+async def get_current_user_info(authorization: str = None):
     """Get current user info"""
     if not authorization:
         raise HTTPException(status_code=401, detail="Not authenticated")
     
-    user = get_current_user(authorization, db)
-    return UserResponse(
-        id=user.id,
-        username=user.username,
-        email=user.email,
-        created_at=user.created_at.isoformat()
-    )
+    user = get_current_user(authorization)
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "created_at": user.created_at.isoformat()
+    }
 
 
 # ==================== Predictions ====================
