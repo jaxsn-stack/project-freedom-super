@@ -56,7 +56,7 @@ class MockUser:
     """Mock user object for basic hardcoded authentication"""
     def __init__(self):
         self.id = 1
-        self.username = "username"
+        self.username = "admin"
         self.email = "admin@lotterypro.local"
         self.created_at = datetime.now()
 
@@ -68,7 +68,7 @@ def get_current_user(token: str) -> MockUser:
     token = token[7:]  # Remove "Bearer " prefix
     token_username = decode_token(token)
     
-    if not token_username or token_username != "username":
+    if not token_username or token_username != "admin":
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     
     return MockUser()
@@ -164,12 +164,12 @@ async def health_check():
 async def login(credentials: UserLogin):
     """Login user"""
     # Basic Authentication Hardcoded Check
-    if credentials.username != "username" or credentials.password != "password123":
+    if credentials.username != "admin" or credentials.password != "admin":
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": "username"},
+        data={"sub": "admin"},
         expires_delta=access_token_expires
     )
     
@@ -177,7 +177,7 @@ async def login(credentials: UserLogin):
         access_token=access_token,
         token_type="bearer",
         user_id=1,
-        username="username"
+        username="admin"
     )
 
 

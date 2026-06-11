@@ -1,2 +1,15 @@
 pyodbc
 python-dotenv
+fastapi
+uvicorn
+sqlalchemy
+python-jose[cryptography]
+passlib[bcrypt]
+numpy
+scikit-learn
+xgboost
+lightgbm
+tensorflow
+reportlab
+openpyxl
+pandas

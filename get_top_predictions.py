@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 import pyodbc
 from dotenv import load_dotenv
+import sqlite3
 import numpy as np
 
 from sklearn.preprocessing import StandardScaler
@@ -82,6 +83,52 @@ def train_lstm(X_train, y_train, epochs=80):
         model.fit(X_train_reshaped, y_train, epochs=epochs, batch_size=16, verbose=0)
     return model
 
+def update_dashboard_db(csv_file):
+    """Ingest the new predictions into the SQLite database for the dashboard"""
+    db_path = Path("backend/lottery.db")
+    if not db_path.exists():
+        print(f"Dashboard database not found at {db_path}. Skipping auto-update.")
+        return
+
+    print(f"Updating dashboard database ({db_path})...")
+    try:
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        
+        # 1. Create a new Prediction Run
+        run_name = f"auto_gen_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        now_iso = datetime.utcnow().isoformat()
+        
+        cursor.execute(
+            "INSERT INTO prediction_runs (run_name, description, total_predictions, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+            (run_name, "Automated pipeline update", 24, now_iso, now_iso)
+        )
+        run_id = cursor.lastrowid
+        
+        # 2. Read CSV and Insert Predictions
+        with open(csv_file, mode='r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Calculate a simple confidence interval (distance based)
+                dist = float(row['DISTANCE'])
+                conf = round(max(0.1, 1.0 - (dist / 500.0)), 4)
+                
+                cursor.execute(
+                    """INSERT INTO predictions 
+                       (rank, combination_id, number_1, number_2, number_3, number_4, number_5, bonus_ball, 
+                        formatted_numbers, distance, confidence_interval, prediction_run_id, created_at) 
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (row['RANK'], row['COMBINATION_ID'], row['NUMBER_1'], row['NUMBER_2'], row['NUMBER_3'], 
+                     row['NUMBER_4'], row['NUMBER_5'], row['BONUS_BALL'], row['FORMATTED_NUMBERS'], 
+                     dist, conf, run_id, now_iso)
+                )
+        
+        conn.commit()
+        conn.close()
+        print(f"Dashboard updated successfully with Run ID: {run_id} ✓")
+    except Exception as e:
+        print(f"Failed to update dashboard database: {e}")
+
 def main():
     print("Training models on historical draws to obtain raw unconstrained predictions...")
     
@@ -129,13 +176,13 @@ def main():
     print(f"\nRaw Ensemble Prediction: {pred_ensemble}")
     
     # Connect to DB and query closest combinations
-    print("\nConnecting to SQL Server database to fetch 12 closest combinations...")
+    print("\nConnecting to SQL Server database to fetch 24 closest combinations...")
     conn = get_connection()
     cursor = conn.cursor()
     
     # SQL Query to calculate Euclidean distance on the fly
     query = """
-    SELECT TOP 12 
+    SELECT TOP 24 
         combination_id,
         number_1,
         number_2,
@@ -159,7 +206,7 @@ def main():
         cursor.execute(query, (p1, p2, p3, p4, p5, pb))
         rows = cursor.fetchall()
         
-        print("\nTop 12 Most Likely Results (Closest to Machine Learning Predictions):")
+        print("\nTop 24 Most Likely Results (Closest to Machine Learning Predictions):")
         print("="*80)
         print(f"{'Rank':<6} | {'ID':<8} | {'Combination':<20} | {'Distance (MSE)':<15}")
         print("-"*80)
@@ -170,7 +217,7 @@ def main():
         # Ensure outputs directory exists
         output_dir = Path("outputs")
         output_dir.mkdir(exist_ok=True)
-        csv_file = output_dir / "top_12_predictions.csv"
+        csv_file = output_dir / "top_24_predictions.csv"
         
         # Write to CSV
         with open(csv_file, mode='w', newline='', encoding='utf-8') as f:
@@ -189,8 +236,11 @@ def main():
                     row[7],        # FORMATTED_NUMBERS
                     round(row[8], 6) # DISTANCE
                 ])
-        print(f"Successfully saved top 12 predictions to '{csv_file}' ✓")
+        print(f"Successfully saved top 24 predictions to '{csv_file}' ✓")
         
+        # Sync with SQLite Dashboard
+        update_dashboard_db(csv_file)
+
     except Exception as e:
         print(f"Error querying database: {e}")
     finally:

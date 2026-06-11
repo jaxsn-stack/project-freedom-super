@@ -3,7 +3,7 @@
  */
 import React, { createContext, useState, useEffect } from 'react';
 
-const API_BASE = 'http://localhost:8001/api';
+const API_BASE = 'http://localhost:8000/api';
 
 export const AuthContext = createContext();
 

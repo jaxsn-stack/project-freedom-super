@@ -18,7 +18,11 @@ class DataParser:
         if not self.outputs_dir.exists():
             return [], None
         
-        # Prefer top_12_predictions.csv as it has the correct format
+        # Prefer top_24_predictions.csv as it has the correct format
+        top_24_path = self.outputs_dir / "top_24_predictions.csv"
+        if top_24_path.exists():
+            return self._parse_predictions_csv(top_24_path), "top_24_predictions.csv"
+
         top_12_path = self.outputs_dir / "top_12_predictions.csv"
         if top_12_path.exists():
             return self._parse_predictions_csv(top_12_path), "top_12_predictions.csv"

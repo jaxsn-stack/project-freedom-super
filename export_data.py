@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 import pyodbc
 from dotenv import load_dotenv
+import get_top_predictions
 
 # Load variables from .env
 load_dotenv()
@@ -87,6 +88,10 @@ def main():
                 writer.writerow(row)
                 
         logger.info(f"Successfully exported data to {output_file} ✓")
+        
+        # Automatically trigger the prediction pipeline
+        logger.info("Triggering Top 24 Prediction Pipeline...")
+        get_top_predictions.main()
         
     except Exception as e:
         logger.critical(f"Export failed: {e}", exc_info=True)
